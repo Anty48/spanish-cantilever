@@ -87,12 +87,12 @@ public class MensulaBlockEntity extends WireConnectorBlockEntity {
     }
 
     /**
-     * Anade la segunda mensula hacia {@code lado} (+1/-1 en Z de la mensula). Lo del objeto se adapta a la
-     * que ya estaba ({@link MensulaDoble#nueva}), y la que ya estaba pierde lo que no vale en una doble.
+     * Anade la segunda mensula hacia {@code lado} (+1/-1 en Z de la mensula): igual que la que ya estaba, con
+     * el zigzag contrario ({@link MensulaDoble#nueva}). La que ya estaba pierde lo que no vale en una doble.
      */
-    public void bifurcar(Ajustes delObjeto, int lado) {
+    public void bifurcar(int lado) {
         ajustes = MensulaDoble.limpiar(ajustes);
-        segunda = MensulaDoble.nueva(ajustes, delObjeto);
+        segunda = MensulaDoble.nueva(ajustes);
         this.lado = lado >= 0 ? 1 : -1;
         cambiado();
     }

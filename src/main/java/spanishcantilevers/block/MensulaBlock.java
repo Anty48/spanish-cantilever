@@ -86,24 +86,27 @@ public class MensulaBlock extends AbstractSupportedRotatableWireConnectorBlock<M
     public static final int AMBAS = 2;
 
     /**
-     * Con la mano vacia se abre la misma ventana que con el objeto, pero para cambiar esta mensula ya
-     * puesta (en una doble, la del lado clicado). Con otra mensula en la mano se hace doble. Con otra cosa
-     * no hacemos nada: asi las herramientas de cables de PNW funcionan.
+     * Con la mano vacia (o con shift y una mensula en la mano) se abre la misma ventana que con el objeto,
+     * pero para cambiar esta mensula ya puesta (en una doble, la del lado clicado, con las reglas de la doble).
+     * Con otra mensula en la mano, sin shift, se hace doble. Con otra cosa no hacemos nada: asi las
+     * herramientas de cables de PNW funcionan.
      */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack enMano, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        // 1.21: el clic con un objeto llega aqui; con otra mensula en la mano se hace doble
-        if (enMano.getItem() instanceof MensulaItem) {
+        // 1.21: el clic con un objeto llega aqui; con otra mensula en la mano (sin shift) se hace doble
+        if (enMano.getItem() instanceof MensulaItem && !player.isSecondaryUseActive()) {
             return bifurcar(state, level, pos, player, enMano, hit);
         }
+        // con shift y una mensula, sigue a useWithoutItem: la ventana de esta (no la del objeto)
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        // 1.21: solo llega aqui si el objeto de la mano no ha hecho nada; se sigue pidiendo la mano vacia.
-        if (!player.getMainHandItem().isEmpty()) {
+        // 1.21: solo llega aqui si el objeto de la mano no ha hecho nada; se pide la mano vacia o una mensula.
+        ItemStack enMano = player.getMainHandItem();
+        if (!enMano.isEmpty() && !(enMano.getItem() instanceof MensulaItem)) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide && level.getBlockEntity(pos) instanceof MensulaBlockEntity be) {
@@ -131,7 +134,7 @@ public class MensulaBlock extends AbstractSupportedRotatableWireConnectorBlock<M
             }
             return ItemInteractionResult.CONSUME;
         }
-        be.bifurcar(MensulaItem.configurado(objeto) ? MensulaItem.ajustes(objeto) : Ajustes.DEFECTO, ladoEn(state, pos, hit.getLocation()));
+        be.bifurcar(ladoEn(state, pos, hit.getLocation()));
         if (!player.getAbilities().instabuild) {
             objeto.shrink(1);
         }

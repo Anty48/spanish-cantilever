@@ -160,11 +160,6 @@ public class VentanaMensula extends DLWindow {
         catenaria.min.set((double) Ajustes.alturaCatenariaMinima(ajustes.tipo()));
         aislador.addEventListener(DLSlider.ValueChangedEvent.class, (s, e) -> {
             TipoAislador tipo = OpcionAislador.values()[(int) e.value()].tipo;
-            if (pareja != null && tipo == TipoAislador.TIPO2) {
-                // en una doble el aislador va siempre arriba: se salta el colgado
-                aislador.value.set((double) (ajustes.tipo() == TipoAislador.TIPO1 ? TipoAislador.TIPO3 : TipoAislador.TIPO1).ordinal());
-                return false;
-            }
             ajustes = ajustes.conTipo(tipo);
             // con el tipo 2 el hilo de contacto no puede subir tanto (el deslizador se ajusta solo); con los
             // otros vuelve a la altura que tenia escogida
@@ -234,7 +229,10 @@ public class VentanaMensula extends DLWindow {
         addComponent(predeterminar);
 
         recolocar[0] = () -> {
-            boolean av = casilla.checked.get();
+            // en una doble las alturas estan siempre a la vista (no hay casilla) y el zigzag no se escoge
+            boolean av = pareja != null || casilla.checked.get();
+            casilla.visible.set(pareja == null);
+            zigzag.visible.set(pareja == null);
             // siempre a la vista (si aparece y desaparece, los deslizadores se recolocan al tocar otras cosas)
             altura.visible.set(av);
             catenaria.visible.set(av);
@@ -250,10 +248,10 @@ public class VentanaMensula extends DLWindow {
             }
             // donde no cuenta, el deslizador va de la fija a la fija (como la catenaria con el tipo 2); al salir
             // de ahi, la que tenia escogida
-            float fija = Ajustes.alturaFija(ajustes.anchura(), ajustes.modo());
-            // en una doble, la altura del soporte no se aleja de la de la otra
-            float minimo = pareja == null ? Ajustes.ALTURA.min() : MensulaDoble.alturaMinima(pareja.otra());
-            float maximo = pareja == null ? Ajustes.ALTURA.max() : MensulaDoble.alturaMaxima(pareja.otra());
+            // (en una doble la interior lleva la diagonal corta de las otras: la altura siempre cuenta)
+            float fija = pareja == null ? Ajustes.alturaFija(ajustes.anchura(), ajustes.modo()) : Float.NaN;
+            float minimo = Ajustes.ALTURA.min();
+            float maximo = Ajustes.ALTURA.max();
             alturaAutomatica[0] = true;
             altura.min.set((double) (Float.isNaN(fija) ? minimo : fija));
             altura.max.set((double) (Float.isNaN(fija) ? maximo : fija));
