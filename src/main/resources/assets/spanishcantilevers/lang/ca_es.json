@@ -101,7 +101,7 @@
   "enum.spanishcantilevers.forma_colgante.diagonal": "Diagonal",
   "enum.spanishcantilevers.forma_colgante.curvada": "Corbada",
   "aviso.spanishcantilevers.colgante_soporte": "La mènsula penjant va sota un braç de pal, un suport de línia o un bloc sòlid: fes clic a la seva cara de sota",
-  "aviso.spanishcantilevers.mensula_doble_lado": "Mènsula doble: fes clic a una cara lateral per enganxar el cable a aquesta mènsula, o a la cara de dalt per enganxar-lo a les dues",
+  "aviso.spanishcantilevers.mensula_doble_lado": "Mènsula doble: fes clic a un aïllador (o a una cara lateral) per enganxar el cable a aquesta mènsula, o a la cara de dalt per enganxar-lo a les dues",
   "aviso.spanishcantilevers.mensula_doble_anchura": "Mènsula doble: l'amplada màxima és 2,5",
   "aviso.spanishcantilevers.mensula_doble_llena": "Aquesta mènsula ja és doble"
 }

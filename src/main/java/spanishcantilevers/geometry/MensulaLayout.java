@@ -335,15 +335,25 @@ public final class MensulaLayout {
 
     // ------------------------------------------------------------------ mensula colgante
 
-    /** Mensula colgante: el hilo (y el aislador) quedan en el centro del bloque. */
+    /** Mensula colgante: el centro del bloque; el hilo y el aislador quedan a +-{@link #ZIGZAG_COLGANTE} de aqui. */
     public static final float CENTRO_COLGANTE = 8f;
     /** Mensula colgante curvada: lo que mide (en X y en Y) el tramo a 45 grados bajo la viga. */
     public static final float CODO_COLGANTE = 4f;
+    /**
+     * Zigzag de la mensula colgante (px, como el +-0,25 de PNW): la diagonal deja el hilo y el aislador
+     * esto mas cerca del tubo y la curvada esto mas lejos, asi alternando las dos en recta el hilo hace zigzag.
+     */
+    public static final float ZIGZAG_COLGANTE = 4f;
+
+    /** Donde quedan el hilo y el aislador de la mensula colgante (X, px) segun su forma. */
+    public static float centroColgante(FormaColgante forma) {
+        return CENTRO_COLGANTE + (forma == FormaColgante.CURVADA ? ZIGZAG_COLGANTE : -ZIGZAG_COLGANTE);
+    }
 
     /**
      * Mensula colgante (la del puntal de la interior ancha, colgada de una viga). Sistema como el de la
-     * mensula, pero con X hacia el hilo: el hilo y el aislador en X = {@link #CENTRO_COLGANTE} y el tubo
-     * colgado de la viga {@code anchura} bloques antes. El tubo baja inclinado hacia fuera (su punta de
+     * mensula, pero con X hacia el hilo: el tubo colgado de la viga {@code anchura} bloques antes de
+     * {@link #CENTRO_COLGANTE} y el hilo y el aislador en {@link #centroColgante} (el zigzag segun la forma). El tubo baja inclinado hacia fuera (su punta de
      * arriba queda mas cerca del hilo) o, curvado, a 45 grados y luego vertical; de su pie sale el
      * sujetador horizontal hasta el hilo, alargado lo que haga falta.
      *
@@ -352,7 +362,8 @@ public final class MensulaLayout {
      */
     public static Resultado calcularColgante(AjustesColgante ajustes, float vigaAbajo, float vigaArriba) {
         List<Colocacion> out = new ArrayList<>();
-        Vector2f contacto = new Vector2f(CENTRO_COLGANTE, vigaAbajo - 16f * ajustes.alturaCatenaria());
+        // el tubo siempre cuelga en el mismo sitio; el hilo y el aislador se mueven con el zigzag
+        Vector2f contacto = new Vector2f(centroColgante(ajustes.forma()), vigaAbajo - 16f * ajustes.alturaCatenaria());
         float cuelga = CENTRO_COLGANTE - 16f * ajustes.anchura();
         // sujetador horizontal: su gancho a la altura justa para que el cable caiga en el hilo (los dos
         // sujetadores rectos tienen el gancho y el cable a la misma altura)
@@ -382,7 +393,7 @@ public final class MensulaLayout {
             barra(out, pie, cabeza, corte, corte);
         }
 
-        float x = CENTRO_COLGANTE;
+        float x = contacto.x;
         Vector3f sustentador = switch (ajustes.aislador()) {
             case ENCIMA -> aislador(out, TipoAislador.TIPO1, x, vigaArriba, vigaAbajo);
             case COLGADO -> aislador(out, TipoAislador.TIPO2, x, vigaArriba, vigaAbajo);

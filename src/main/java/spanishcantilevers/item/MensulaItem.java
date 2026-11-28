@@ -1,6 +1,8 @@
 package spanishcantilevers.item;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +39,15 @@ public class MensulaItem extends BlockItem {
 
     public static void setAjustes(ItemStack stack, Ajustes ajustes) {
         ajustes.validados().escribir(stack.getOrCreateTagElement(BLOCK_ENTITY_TAG));
+    }
+
+    /**
+     * Con shift, vanilla no deja que el bloque reciba el clic si se lleva algo en la mano; sobre una mensula puesta
+     * si: asi abre la ventana de esa mensula (ver MensulaBlock#use) y no la del objeto.
+     */
+    @Override
+    public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
+        return level.getBlockState(pos).getBlock() instanceof MensulaBlock;
     }
 
     @Override

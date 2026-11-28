@@ -1,8 +1,6 @@
 package spanishcantilevers.geometry;
 
-import net.minecraft.util.Mth;
 import spanishcantilevers.block.ModoZigzag;
-import spanishcantilevers.block.TipoAislador;
 
 /**
  * Reglas de la mensula doble (bifurcacion): dos mensulas en el mismo bloque, una al lado de la otra a lo
@@ -15,12 +13,10 @@ import spanishcantilevers.block.TipoAislador;
  *       {@link #DESALINEAR_AISLADOR} hacia fuera. La interior lleva la diagonal corta de las otras (misma
  *       inclinacion) con el sujetador colgado de ella bajando unos 25 grados, y su hilo justo bajo su aislador
  *       (sin el descentramiento del zigzag interior): los hilos se separan como los aisladores.</li>
- *   <li>Anchura como mucho {@link #ANCHURA_MAX} en las dos (cada una la suya).</li>
- *   <li>El aislador siempre arriba: el tipo 2 (colgado) pasa a ser el 1.</li>
- *   <li>Desplazamiento Y, cable de soporte y altura de catenaria iguales en las dos (los dos hilos van a
- *       la misma altura): si se cambian en una, la otra se cambia igual.</li>
- *   <li>Altura del soporte: la segunda copia la de la primera, y despues pueden diferir como mucho
- *       {@link #DIFERENCIA_ALTURA}.</li>
+ *   <li>Anchura como mucho {@link #ANCHURA_MAX}.</li>
+ *   <li>Todo lo demas (anchura, altura del soporte, tipo de aislador, tambien el colgado, altura de catenaria,
+ *       desplazamiento Y y cable de soporte) va igual en las dos: si se cambia en una, la otra cambia igual. La
+ *       ventana de la doble no deja escoger el zigzag.</li>
  * </ul>
  */
 public final class MensulaDoble {
@@ -32,8 +28,6 @@ public final class MensulaDoble {
     public static final float EXTRA_EXTERIOR = 2f;
     /** Lo que se aparta hacia fuera el aislador de la del medio o la exterior (px). */
     public static final float DESALINEAR_AISLADOR = 4f;
-    /** Lo que pueden diferir las alturas del soporte de las dos (dos pasos del deslizador). */
-    public static final float DIFERENCIA_ALTURA = 2f * Ajustes.ALTURA.paso();
 
     private MensulaDoble() {
     }
@@ -78,40 +72,23 @@ public final class MensulaDoble {
         };
     }
 
-    /** Quita lo que no vale en una doble: el aislador colgado y la anchura de mas. */
+    /** Quita lo que no vale en una doble: la anchura de mas. */
     public static Ajustes limpiar(Ajustes a) {
         Ajustes r = a.validados();
-        if (r.tipo() == TipoAislador.TIPO2) {
-            r = r.conTipo(TipoAislador.TIPO1);
-        }
         return r.conAnchura(Math.min(r.anchura(), anchuraMaxima())).validados();
     }
 
-    /** Limites de la altura del soporte de una mensula segun la de la otra. */
-    public static float alturaMinima(Ajustes otra) {
-        return Math.max(Ajustes.ALTURA.min(), otra.altura() - DIFERENCIA_ALTURA);
-    }
-
-    public static float alturaMaxima(Ajustes otra) {
-        return Math.min(Ajustes.ALTURA.max(), otra.altura() + DIFERENCIA_ALTURA);
-    }
-
-    /** La mensula que se anade a {@code existente}: lo del objeto, con el zigzag contrario y lo comun copiado. */
-    public static Ajustes nueva(Ajustes existente, Ajustes objeto) {
-        return limpiar(objeto.conModo(opuesto(existente.modo())).conAltura(existente.altura())
-                .conAlturaCatenaria(existente.alturaCatenaria()).conDesplazamientoY(existente.desplazamientoY())
-                .conTirante(existente.tirante()));
+    /** La mensula que se anade a {@code existente}: igual que ella, con el zigzag contrario. */
+    public static Ajustes nueva(Ajustes existente) {
+        return limpiar(existente.conModo(opuesto(existente.modo())));
     }
 
     /**
-     * Despues de cambiar una en su ventana: {editada, otra}. La editada se queda con su zigzag y con la altura
-     * del soporte cerca de la de la otra; la otra copia lo que va igual en las dos.
+     * Despues de cambiar una en su ventana: {editada, otra}. Cada una se queda con su zigzag; todo lo demas va
+     * igual en las dos.
      */
     public static Ajustes[] ajustar(Ajustes editada, Ajustes antes, Ajustes otra) {
         Ajustes e = limpiar(editada.conModo(antes.modo()));
-        e = e.conAltura(Mth.clamp(e.altura(), alturaMinima(otra), alturaMaxima(otra))).validados();
-        Ajustes o = limpiar(otra.conAlturaCatenaria(e.alturaCatenaria()).conDesplazamientoY(e.desplazamientoY())
-                .conTirante(e.tirante()));
-        return new Ajustes[]{e, o};
+        return new Ajustes[]{e, limpiar(e.conModo(otra.modo()))};
     }
 }

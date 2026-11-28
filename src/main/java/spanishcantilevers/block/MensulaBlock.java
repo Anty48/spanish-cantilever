@@ -87,18 +87,21 @@ public class MensulaBlock extends AbstractSupportedRotatableWireConnectorBlock<M
     public static final int AMBAS = 2;
 
     /**
-     * Con la mano vacia se abre la misma ventana que con el objeto, pero para cambiar esta mensula ya
-     * puesta (en una doble, la del lado clicado). Con otra mensula en la mano se hace doble. Con otra cosa
-     * no hacemos nada: asi las herramientas de cables de PNW funcionan.
+     * Con la mano vacia (o con shift y una mensula en la mano) se abre la misma ventana que con el objeto,
+     * pero para cambiar esta mensula ya puesta (en una doble, la del lado clicado, con las reglas de la doble).
+     * Con otra mensula en la mano, sin shift, se hace doble. Con otra cosa no hacemos nada: asi las
+     * herramientas de cables de PNW funcionan.
      */
     @Override
     @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack enMano = player.getItemInHand(hand);
-        if (enMano.getItem() instanceof MensulaItem) {
+        boolean conMensula = enMano.getItem() instanceof MensulaItem;
+        // shift + clic con una mensula en la mano: la ventana de esta (no la del objeto), sin bifurcar
+        if (conMensula && !player.isSecondaryUseActive()) {
             return bifurcar(state, level, pos, player, enMano, hit);
         }
-        if (hand != InteractionHand.MAIN_HAND || !enMano.isEmpty()) {
+        if (hand != InteractionHand.MAIN_HAND || !(enMano.isEmpty() || conMensula)) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide && level.getBlockEntity(pos) instanceof MensulaBlockEntity be) {
@@ -126,7 +129,7 @@ public class MensulaBlock extends AbstractSupportedRotatableWireConnectorBlock<M
             }
             return InteractionResult.CONSUME;
         }
-        be.bifurcar(MensulaItem.configurado(objeto) ? MensulaItem.ajustes(objeto) : Ajustes.DEFECTO, ladoEn(state, pos, hit.getLocation()));
+        be.bifurcar(ladoEn(state, pos, hit.getLocation()));
         if (!player.getAbilities().instabuild) {
             objeto.shrink(1);
         }

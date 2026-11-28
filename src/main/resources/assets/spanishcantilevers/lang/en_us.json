@@ -101,7 +101,7 @@
   "enum.spanishcantilevers.forma_colgante.diagonal": "Diagonal",
   "enum.spanishcantilevers.forma_colgante.curvada": "Bent",
   "aviso.spanishcantilevers.colgante_soporte": "The hanging cantilever goes under a cantilever bracket, a power line bracket or a solid block: click its bottom face",
-  "aviso.spanishcantilevers.mensula_doble_lado": "Double cantilever: click a side face to link the wire to that cantilever, or the top face to link it to both",
+  "aviso.spanishcantilevers.mensula_doble_lado": "Double cantilever: click an insulator (or a side face) to link the wire to that cantilever, or the top face to link it to both",
   "aviso.spanishcantilevers.mensula_doble_anchura": "Double cantilever: the maximum width is 2.5",
   "aviso.spanishcantilevers.mensula_doble_llena": "This cantilever is already double"
 }

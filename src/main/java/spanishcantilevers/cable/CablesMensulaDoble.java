@@ -16,10 +16,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -30,7 +33,8 @@ import spanishcantilevers.item.PerfilRigidoItem;
 import spanishcantilevers.network.Aviso;
 
 /**
- * El cable de catenaria de PNW en una mensula doble. Segun la cara por la que se clica el bloque:
+ * El cable de catenaria de PNW en una mensula doble. Si se apunta al aislador de arriba de una de las dos
+ * ({@link AisladoresDoble}, se resalta en amarillo), va a esa. Si no, segun la cara por la que se clica el bloque:
  * <ul>
  *   <li>una de las dos caras grandes de los lados: va a la mensula de ese lado de la via;</li>
  *   <li>la de arriba: va a las dos a la vez ({@link CatenariaBifurcada}: dos catenarias en un solo cable,
@@ -54,12 +58,46 @@ public final class CablesMensulaDoble {
     private CablesMensulaDoble() {
     }
 
+    /** La bobina de PNW en modo catenaria (el perfil rigido gasta metros a su manera: ese se deja como esta). */
+    public static boolean esCatenaria(ItemStack stack) {
+        return stack.getItem() instanceof IWireItemBase cable && !(stack.getItem() instanceof PerfilRigidoItem)
+                && cable.getWireType(stack) instanceof CatenaryWireType;
+    }
+
+    /** Clic con la bobina en el aire: puede estar apuntando al aislador de una doble que queda fuera de su bloque. */
+    @SubscribeEvent
+    public static void alClicarAire(PlayerInteractEvent.RightClickItem event) {
+        if (esCatenaria(event.getItemStack())) {
+            AisladoresDoble.Apuntado apuntado = AisladoresDoble.apuntado(event.getEntity());
+            if (apuntado != null) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+                tenderAlAislador(event.getLevel(), event.getEntity(), event.getHand(), apuntado);
+            }
+        }
+    }
+
+    /** El cable a la mensula del aislador apuntado. */
+    private static void tenderAlAislador(Level level, Player jugador, InteractionHand mano, AisladoresDoble.Apuntado apuntado) {
+        if (!level.isClientSide) {
+            int cual = apuntado.cual();
+            ACTOR.placeWire(level, jugador, mano, new BlockHitResult(apuntado.punto(), Direction.UP, apuntado.pos(), false),
+                    (comunes, punto) -> punto.putInt(MensulaBlock.NBT_CUAL, cual));
+        }
+    }
+
     @SubscribeEvent
     public static void alClicar(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
-        // el perfil rigido gasta metros a su manera: ese se deja como esta
-        if (!(stack.getItem() instanceof IWireItemBase cable) || stack.getItem() instanceof PerfilRigidoItem
-                || !(cable.getWireType(stack) instanceof CatenaryWireType)) {
+        if (!esCatenaria(stack)) {
+            return;
+        }
+        // primero los aisladores de las dobles: dicen claramente a cual va
+        AisladoresDoble.Apuntado apuntado = AisladoresDoble.apuntado(event.getEntity());
+        if (apuntado != null) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            tenderAlAislador(event.getLevel(), event.getEntity(), event.getHand(), apuntado);
             return;
         }
         Level level = event.getLevel();

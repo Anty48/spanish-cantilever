@@ -101,7 +101,7 @@
   "enum.spanishcantilevers.forma_colgante.diagonal": "Diagonal",
   "enum.spanishcantilevers.forma_colgante.curvada": "Gebogen",
   "aviso.spanishcantilevers.colgante_soporte": "Der hängende Ausleger kommt unter einen Auslegerträger, einen Leitungsträger oder einen festen Block: klicke auf dessen Unterseite",
-  "aviso.spanishcantilevers.mensula_doble_lado": "Doppelausleger: klicke auf eine Seitenfläche, um den Draht an diesen Ausleger anzuschließen, oder auf die Oberseite für beide",
+  "aviso.spanishcantilevers.mensula_doble_lado": "Doppelausleger: klicke auf einen Isolator (oder eine Seitenfläche), um den Draht an diesen Ausleger anzuschließen, oder auf die Oberseite für beide",
   "aviso.spanishcantilevers.mensula_doble_anchura": "Doppelausleger: die maximale Breite ist 2,5",
   "aviso.spanishcantilevers.mensula_doble_llena": "Dieser Ausleger ist schon doppelt"
 }
